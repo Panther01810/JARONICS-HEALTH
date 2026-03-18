@@ -1,0 +1,1037 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>JARONICS HEALTH — Chat</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    :root{
+      --bot-bg:#f2f2f2;
+      --user-bg:#d9eefb;
+      --accent:#0077cc;
+      --muted:#666;
+    }
+    html,body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; }
+    * { box-sizing: border-box; }
+    body{
+      margin:0;
+      height:100vh;
+      display:flex;
+      flex-direction:column;
+      background:lightgray; /* Changed to lightgray */
+      color:#000000; /* black */
+      -webkit-font-smoothing:antialiased;
+    }
+    header{
+      padding:14px 16px;
+      text-align:center;
+      font-weight:600;
+      border-bottom:1px solid #eee;
+      background:#fff;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      position:relative;
+    }
+    .menu-button {
+      position: absolute;
+      left: 16px;
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      color: var(--muted);
+    }
+    .menu-dropdown {
+      position: absolute;
+      top: 58px;
+      left: 8px;
+      background: #fff;
+      border: 1px solid #e6e6e6;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+      border-radius: 8px;
+      padding: 8px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 100;
+      min-width: 180px;
+      animation: popupIn .12s ease;
+    }
+    .menu-dropdown button {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 0;
+      background: #fafafa;
+      cursor: pointer;
+      color: #000;
+      font-size: 14px;
+      width: 100%;
+      text-align: left;
+    }
+    .chat-box{
+      flex:1;
+      overflow:auto;
+      padding:16px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      transition:all .25s ease;
+    }
+    .message{
+      max-width:78%;
+      padding:10px 12px;
+      border-radius:12px;
+      word-wrap:break-word;
+      box-shadow:0 1px 0 rgba(0,0,0,0.03);
+      font-size:15px;
+      opacity:0;
+      transform:translateY(6px);
+      animation: msgIn .18s ease forwards;
+    }
+    @keyframes msgIn { to { opacity:1; transform:none; } }
+
+    .bot{
+      align-self:flex-start;
+      background:var(--bot-bg);
+      color:#000;
+      border-top-left-radius:4px;
+      border-top-right-radius:12px;
+    }
+    .user{
+      align-self:flex-end;
+      background:var(--user-bg);
+      color:#000;
+      text-align:right;
+      border-top-right-radius:4px;
+      border-top-left-radius:12px;
+    }
+    .meta{
+      font-size:12px;
+      color:var(--muted);
+      margin-top:6px;
+    }
+    .input-area{
+      border-top:1px solid #eee;
+      padding:10px;
+      display:flex;
+      gap:8px;
+      align-items:center;
+      background:#fff;
+      position:relative;
+    }
+    .input-left{
+      display:flex;
+      gap:6px;
+      align-items:center;
+    }
+    .btn{
+      background:transparent;
+      border:none;
+      cursor:pointer;
+      padding:6px;
+      border-radius:6px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .plus-btn{
+      font-size:20px;
+      width:44px;
+      height:44px;
+      border:1px solid #ddd;
+      border-radius:8px;
+      display:inline-grid;
+      place-items:center;
+    }
+    .message-input{
+      flex:1;
+      display:flex;
+      gap:8px;
+      align-items:center;
+      background:#fafafa;
+      padding:8px;
+      border-radius:8px;
+      border:1px solid #eee;
+    }
+    .message-input input[type="text"]{
+      flex:1;
+      border:0;
+      outline:0;
+      font-size:15px;
+      background:transparent;
+      color:inherit;
+    }
+    .send-btn{
+      width:44px;
+      height:44px;
+      border-radius:50%;
+      border:0;
+      background:var(--accent);
+      color:white;
+      display:inline-grid;
+      place-items:center;
+      cursor:pointer;
+    }
+    /* popup menu under the bar */
+    .popup{
+      position:absolute;
+      bottom:66px;
+      left:12px;
+      background:#fff;
+      border:1px solid #e6e6e6;
+      box-shadow:0 6px 18px rgba(0,0,0,0.08);
+      border-radius:8px;
+      padding:8px;
+      display:none;
+      flex-direction:column;
+      gap:6px;
+      z-index:50;
+      min-width:180px;
+      animation: popupIn .12s ease;
+    }
+    @keyframes popupIn { from { opacity:0; transform:translateY(6px);} to { opacity:1; transform:none;} }
+    .popup button{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:10px 12px;
+      border-radius:6px;
+      border:0;
+      background:#fafafa;
+      cursor:pointer;
+      color:#000;
+      font-size:14px;
+    }
+    .attachment-preview{
+      display:flex;
+      gap:8px;
+      padding:8px;
+      border-top:1px dashed #eee;
+      align-items:center;
+      overflow:auto;
+    }
+    .attachment-item{
+      display:flex;
+      gap:6px;
+      align-items:center;
+      background:#f7f7f7;
+      padding:6px 8px;
+      border-radius:6px;
+      font-size:13px;
+      color:#111;
+    }
+    .attachment-item img{ width:44px; height:44px; object-fit:cover; border-radius:6px; }
+    footer{
+      display:flex;
+      gap:10px;
+      padding:10px;
+      border-top:1px solid #eee;
+      background:#fff;
+      align-items:center;
+      justify-content:center;
+    }
+    footer .small-btn{
+      border:1px solid #eee;
+      padding:8px 12px;
+      border-radius:8px;
+      background:#fff;
+      cursor:pointer;
+    }
+    @media (max-width:480px){
+      .popup { left:8px; right:8px; min-width:unset; bottom:70px; }
+      .message { max-width:86%; }
+      .menu-dropdown { left: 8px; right: 8px; min-width: unset; }
+    }
+
+    /* Styles for the new home page content */
+    #homePageContent {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      text-align: center;
+      background: #fdfdfd;
+      gap: 20px;
+    }
+    #homePageContent h1 {
+      font-size: 2.5em;
+      color: #333;
+    }
+    #homePageContent p {
+      font-size: 1.1em;
+      color: #555;
+    }
+    .homepage-search-container {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+      width: 100%;
+      max-width: 500px;
+      align-items: center;
+      justify-content: center;
+    }
+    .homepage-search-container input {
+      flex: 1;
+      padding: 12px 15px;
+      border: 1px solid #ddd;
+      border-radius: 25px;
+      font-size: 1em;
+      outline: none;
+    }
+    .homepage-search-container button {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 25px;
+      background: var(--accent);
+      color: white;
+      font-size: 1em;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+    .homepage-search-container button:hover {
+      background: #005fa3;
+    }
+    #simulationMessage {
+      font-size: 1.2em;
+      color: #0077cc;
+      margin-top: 20px;
+      display: none;
+      animation: fadeInOut 2s infinite alternate;
+    }
+    @keyframes fadeInOut {
+      0% { opacity: 0.5; }
+      100% { opacity: 1; }
+    }
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <button id="menuBtn" class="menu-button" aria-label="Menu" aria-haspopup="true" aria-expanded="false">☰</button>
+  JARONICS HEALTH
+  <div id="menuDropdown" class="menu-dropdown" role="menu" aria-hidden="true">
+    <button id="newChatOption" type="button" role="menuitem">New Chat</button>
+    <button id="searchHistoryOption" type="button" role="menuitem">Search History</button>
+    <button id="searchChatOption" type="button" role="menuitem">Search Chat</button>
+    <button id="homePageOption" type="button" role="menuitem">Home Page</button>
+  </div>
+</header>
+<!-- New Home Page Content -->
+<div id="homePageContent">
+  <h1>Welcome to JARONICS HEALTH</h1>
+  <p>Your AI-powered health assistant. Get general health information, tips, and support.</p>
+  <div class="homepage-search-container">
+    <input type="text" id="homepageSearchInput" placeholder="How can I help you today?" aria-label="Search health information" />
+    <button id="homepageSearchButton">Search</button>
+  </div>
+  <div id="simulationMessage">Simulating AI processing...</div>
+</div>
+
+<section id="chat" class="chat-box hidden" aria-live="polite"></section>
+
+<!-- Input area -->
+<div class="input-area hidden" role="region" aria-label="Message composer">
+  <div class="input-left">
+    <button id="plusBtn" class="btn plus-btn" title="Add">+
+    </button>
+  </div>
+
+  <div class="message-input" id="messageInputWrap">
+    <input id="textInput" type="text" placeholder="Type a message..." aria-label="Message input" />
+    <div id="attachmentPreview" style="display:none;" class="attachment-preview" aria-live="polite"></div>
+  </div>
+
+  <button id="sendBtn" class="send-btn" title="Send" aria-label="Send message">
+    <!-- Send arrow icon (SVG) -->
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M2 21l20-9L2 3v7l15 2-15 2v7z" fill="currentColor"/>
+    </svg>
+  </button>
+
+  <!-- Popup menu for plus -->
+  <div id="plusPopup" class="popup" role="menu" aria-hidden="true">
+    <button id="cameraOption" type="button">📷 Camera (take photo)</button>
+    <button id="imageOption" type="button">🖼 Choose Image</button>
+    <button id="fileOption" type="button">📁 Choose File</button>
+    <hr style="border:none;border-top:1px solid #eee;margin:6px 0;">
+    <button id="attachFromUrl">🔗 Attach from URL</button>
+  </div>
+</div>
+
+<!-- Footer with functional icons -->
+<footer class="hidden">
+  <button id="createImageBtn" class="small-btn" title="Create Image">🎨 Create Image</button>
+  <button id="thinkBtn" class="small-btn" title="Think Deeper">🧠 Think Deeper</button>
+  <button id="voiceBtn" class="small-btn" title="Voice Input">🎙 Speak</button>
+  <button id="settingsBtn" class="small-btn" title="Settings">⚙️ Settings</button>
+</footer>
+
+<!-- Hidden file inputs -->
+<input id="cameraInput" type="file" accept="image/*" capture="environment" style="display:none" />
+<input id="imageInput"  type="file" accept="image/*" style="display:none" />
+<input id="fileInput"   type="file" accept=".pdf,.doc,.docx,.txt,image/*" style="display:none" />
+
+<script>
+/*
+  JARONICS HEALTH — Chat front-end
+  - Stores chat in localStorage ("jaronics_chat_v1")
+  - Two API modes:
+      1) proxyMode (recommended): front-end calls '/api/reply' on your server
+      2) directMode (testing only): front-end calls OpenAI directly using a user-provided API key (NOT recommended for production)
+  - System prompt included for medical safety.
+*/
+
+/* --------------------------
+   CONFIGURATION
+   -------------------------- */
+const config = {
+  // Choose 'proxy' or 'direct' mode. For production use 'proxy'.
+  mode: 'proxy', // 'proxy' or 'direct'
+
+  // proxy endpoint (runs on your server; recommended):
+  proxyEndpoint: '/api/reply', // change if your proxy endpoint is different
+
+  // direct mode: front-end will prompt you for an OpenAI API key (unsafe for production)
+  directApiHost: 'https://api.openai.com/v1/chat/completions',
+  directModel: 'gpt-4o-mini', // example model — replace if unavailable
+  // max tokens for reply:
+  maxTokens: 800,
+};
+
+/* --------------------------
+   SAFETY: System prompt for medical assistant
+   - This helps guide the model to provide general, non-dangerous medical information,
+     to include uncertainty and recommend clinics/experts for diagnosis.
+   -------------------------- */
+const systemPrompt = `You are JARONICS HEALTH, a helpful, careful and safety-conscious medical assistant.
+When the user asks health-related questions, provide evidence-based general information, list common causes, suggest reasonable next steps (e.g., see a doctor, go to emergency if severe symptoms), and avoid definitive diagnoses.
+Always include a safety disclaimer when relevant: "This information is not a substitute for professional medical advice; consult a qualified healthcare provider."
+If the user asks for medication specifics, warn about interactions and recommend consulting a pharmacist or doctor. Be empathetic and concise.`;
+
+
+/* --------------------------
+   App state and helpers
+   -------------------------- */
+const chat = document.getElementById('chat');
+const plusBtn = document.getElementById('plusBtn');
+const plusPopup = document.getElementById('plusPopup');
+const cameraOption = document.getElementById('cameraOption');
+const imageOption = document.getElementById('imageOption');
+const fileOption = document.getElementById('fileOption');
+const cameraInput = document.getElementById('cameraInput');
+const imageInput = document.getElementById('imageInput');
+const fileInput = document.getElementById('fileInput');
+const textInput = document.getElementById('textInput');
+const sendBtn = document.getElementById('sendBtn');
+const attachmentPreview = document.getElementById('attachmentPreview');
+const createImageBtn = document.getElementById('createImageBtn');
+const thinkBtn = document.getElementById('thinkBtn');
+const voiceBtn = document.getElementById('voiceBtn');
+const settingsBtn = document.getElementById('settingsBtn');
+const attachFromUrl = document.getElementById('attachFromUrl');
+
+// New menu elements
+const menuBtn = document.getElementById('menuBtn');
+const menuDropdown = document.getElementById('menuDropdown');
+const newChatOption = document.getElementById('newChatOption');
+const searchHistoryOption = document.getElementById('searchHistoryOption');
+const searchChatOption = document.getElementById('searchChatOption');
+const homePageOption = document.getElementById('homePageOption');
+
+// New Home Page elements
+const homePageContent = document.getElementById('homePageContent');
+const homepageSearchInput = document.getElementById('homepageSearchInput');
+const homepageSearchButton = document.getElementById('homepageSearchButton');
+const simulationMessage = document.getElementById('simulationMessage');
+const inputArea = document.querySelector('.input-area');
+const footer = document.querySelector('footer');
+
+
+let attachedFiles = []; // { file, previewUrl? }
+let lastInputWasVoice = false;
+const STORAGE_KEY = 'jaronics_chat_v1';
+let messages = []; // Initialize as empty for the "new page" requirement on load
+
+/* --------------------------
+   Persistence: load/save
+   -------------------------- */
+function loadChat(shouldLoad = false) {
+  if (!shouldLoad) return []; // Always start fresh if shouldLoad is false
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return [];
+    const parsed = JSON.parse(raw);
+    return parsed;
+  } catch (e) {
+    console.warn('Failed to load chat from storage', e);
+    return [];
+  }
+}
+
+function saveChat(currentMessages) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(currentMessages));
+  } catch (e) {
+    console.warn('Failed to save chat', e);
+  }
+}
+
+function renderAllChats(chatsToRender) {
+  chat.innerHTML = '';
+  // Only render if chatsToRender is not empty, otherwise leave chat section empty (for new page experience)
+  if (chatsToRender && chatsToRender.length > 0) {
+    chatsToRender.forEach(m => {
+      addMessageToDOM(m.role === 'user' ? 'user' : (m.role === 'assistant' ? 'bot' : 'bot'), m.text, m.files, m.ts, false);
+    });
+    chat.scrollTop = chat.scrollHeight;
+  }
+}
+
+/* --------------------------
+   UI: popup toggle, file handling, and NEW menu handling
+   -------------------------- */
+// Plus button event listener
+plusBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const visible = plusPopup.style.display === 'flex';
+  plusPopup.style.display = visible ? 'none' : 'flex';
+  plusPopup.setAttribute('aria-hidden', visible ? 'true' : 'false');
+});
+
+// Menu button event listener
+menuBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const visible = menuDropdown.style.display === 'flex';
+  menuDropdown.style.display = visible ? 'none' : 'flex';
+  menuBtn.setAttribute('aria-expanded', !visible);
+  menuDropdown.setAttribute('aria-hidden', visible ? 'true' : 'false');
+});
+
+// Close all popups when clicking outside
+document.addEventListener('click', (e) => {
+  if (!plusPopup.contains(e.target) && e.target !== plusBtn) {
+    plusPopup.style.display = 'none';
+    plusPopup.setAttribute('aria-hidden','true');
+  }
+  if (!menuDropdown.contains(e.target) && e.target !== menuBtn) {
+    menuDropdown.style.display = 'none';
+    menuBtn.setAttribute('aria-expanded', 'false');
+    menuDropdown.setAttribute('aria-hidden','true');
+  }
+});
+
+cameraOption.addEventListener('click', () => { cameraInput.click(); plusPopup.style.display='none'; });
+imageOption.addEventListener('click', () => { imageInput.click(); plusPopup.style.display='none'; });
+fileOption.addEventListener('click', () => { fileInput.click(); plusPopup.style.display='none'; });
+attachFromUrl.addEventListener('click', async () => {
+  const url = prompt('Paste the direct file/image URL (must start with http:// or https://):');
+  if(url) {
+    // create a mock file object to display
+    const fake = { file: { name: url.split('/').pop() || 'link', size:0 }, preview: url, remoteUrl: url };
+    attachedFiles.push(fake);
+    renderAttachmentPreview();
+    plusPopup.style.display='none';
+  }
+});
+
+function handleFilesFromInput(fileList){
+  if(!fileList || fileList.length === 0) return;
+  for(const f of fileList){
+    const fileObj = { file: f };
+    if(f.type && f.type.startsWith('image/')){
+      fileObj.preview = URL.createObjectURL(f);
+    }
+    attachedFiles.push(fileObj);
+  }
+  renderAttachmentPreview();
+}
+
+cameraInput.addEventListener('change', (ev) => { handleFilesFromInput(ev.target.files); cameraInput.value=''; });
+imageInput.addEventListener('change', (ev) => { handleFilesFromInput(ev.target.files); imageInput.value=''; });
+fileInput.addEventListener('change',  (ev) => { handleFilesFromInput(ev.target.files); fileInput.value=''; });
+
+function renderAttachmentPreview(){
+  if(attachedFiles.length === 0){
+    attachmentPreview.style.display = 'none';
+    attachmentPreview.innerHTML = '';
+    return;
+  }
+  attachmentPreview.style.display = 'flex';
+  attachmentPreview.innerHTML = '';
+  attachedFiles.forEach((a, idx) => {
+    const div = document.createElement('div');
+    div.className = 'attachment-item';
+    if(a.preview){
+      const img = document.createElement('img');
+      img.src = a.preview;
+      div.appendChild(img);
+    } else if(a.remoteUrl){
+      const img = document.createElement('img');
+      img.src = a.remoteUrl;
+      img.style.width='44px';
+      img.style.height='44px';
+      img.style.objectFit='cover';
+      div.appendChild(img);
+    } else {
+      const icon = document.createElement('div');
+      icon.textContent = '📄';
+      icon.style.fontSize='20px';
+      div.appendChild(icon);
+    }
+    const name = document.createElement('div');
+    name.textContent = a.file.name;
+    div.appendChild(name);
+
+    const rm = document.createElement('button');
+    rm.textContent = '✕';
+    rm.style.marginLeft='8px';
+    rm.style.border='0';
+    rm.style.background='transparent';
+    rm.style.cursor='pointer';
+    rm.addEventListener('click', () => {
+      if(a.preview) URL.revokeObjectURL(a.preview);
+      attachedFiles.splice(idx,1);
+      renderAttachmentPreview();
+    });
+    div.appendChild(rm);
+    attachmentPreview.appendChild(div);
+  });
+}
+
+/* --------------------------
+   Add message to DOM and store
+   -------------------------- */
+function addMessageToDOM(sender, text, files = [], ts = Date.now(), doSave = true){
+  const msg = document.createElement('div');
+  msg.className = `message ${sender}`;
+  const content = document.createElement('div');
+  content.textContent = text;
+  msg.appendChild(content);
+
+  if(files && files.length > 0){
+    const attWrap = document.createElement('div');
+    attWrap.style.marginTop='8px';
+    attWrap.style.display='flex';
+    attWrap.style.gap='8px';
+    files.forEach(fobj => {
+      const att = document.createElement('div');
+      att.style.display='flex';
+      att.style.flexDirection='column';
+      att.style.alignItems='center';
+      att.style.fontSize='12px';
+      if(fobj.preview || fobj.remoteUrl){
+        const im = document.createElement('img');
+        im.src = fobj.preview || fobj.remoteUrl;
+        im.style.width='120px';
+        im.style.height='90px';
+        im.style.objectFit='cover';
+        im.style.borderRadius='6px';
+        att.appendChild(im);
+      } else {
+        const icon = document.createElement('div');
+        icon.textContent = '📄';
+        icon.style.fontSize='28px';
+        att.appendChild(icon);
+      }
+      const nm = document.createElement('div');
+      nm.textContent = fobj.file.name;
+      nm.style.maxWidth='120px';
+      nm.style.overflow='hidden';
+      nm.style.textOverflow='ellipsis';
+      nm.style.whiteSpace='nowrap';
+      nm.style.marginTop='6px';
+      att.appendChild(nm);
+      attWrap.appendChild(att);
+    });
+    msg.appendChild(attWrap);
+  }
+
+  const meta = document.createElement('div');
+  meta.className = 'meta';
+  const now = new Date(ts);
+  meta.textContent = now.toLocaleString();
+  msg.appendChild(meta);
+
+  chat.appendChild(msg);
+  chat.scrollTop = chat.scrollHeight;
+
+  if(doSave){
+    const role = (sender === 'user') ? 'user' : ((sender==='bot') ? 'assistant' : 'assistant');
+    // Ensure we keep previous messages when saving, even if `messages` is cleared on load for new page experience
+    let storedMessages = loadChat(true); // Load existing chat history first
+    storedMessages.push({ role, text, files: files.map(f => ({ name:f.file.name, remoteUrl:f.remoteUrl||null })), ts });
+    saveChat(storedMessages); // Save the updated history
+    // Also update current session's messages array, which is used for context
+    messages.push({ role, text, files: files.map(f => ({ name:f.file.name, remoteUrl:f.remoteUrl||null })), ts });
+  }
+}
+
+/* --------------------------
+   Assistant reply logic
+   - Sends a conversation array to API
+   - If attachments exist, we include a short summary in the user's message.
+   - In proxy mode we POST {messages} to /api/reply
+   - In direct mode we call OpenAI directly (only if user supplies key at runtime).
+   -------------------------- */
+async function askAssistant(userText, files=[]) {
+  // Build messages array (system + history + new user message)
+  const conversation = [{ role:'system', content: systemPrompt }];
+
+  // include recent history (we will include up to last 10 messages to save tokens)
+  const keep = 12;
+  const recent = messages.slice(-keep); // Use the current session's `messages` array for context
+  recent.forEach(m => {
+    // only include textual content from history to avoid encoding attachments
+    conversation.push({ role: m.role, content: m.text });
+  });
+
+  // prepare user message
+  let userMsg = userText || '';
+  if(files && files.length > 0){
+    const summary = files.map((f, i) => {
+      if(f.remoteUrl) return `Attachment ${i+1}: ${f.remoteUrl} (remote link)`;
+      return `Attachment ${i+1}: ${f.file.name} (${Math.round((f.file.size||0)/1024)} KB)`;
+    }).join('\n');
+    userMsg += `\n\nAttachments:\n${summary}\n\nIf you need me to analyze image content, deploy a server that accepts images and forwards them to an image-capable model.`;
+  }
+
+  conversation.push({ role:'user', content: userMsg });
+
+  // choose mode
+  if(config.mode === 'proxy'){
+    // call your server-side proxy endpoint (recommended)
+    try {
+      const resp = await fetch(config.proxyEndpoint, {
+        method:'POST',
+        headers: { 'Content-Type':'application/json' },
+        body: JSON.stringify({ messages: conversation, max_tokens: config.maxTokens })
+      });
+      if(!resp.ok){
+        const txt = await resp.text();
+        throw new Error('Proxy error: ' + resp.status + ' ' + txt);
+      }
+      const body = await resp.json();
+      // expected response shape: { reply: string }
+      return body.reply || 'No reply from proxy.';
+    } catch (err) {
+      console.error(err);
+      return 'Error contacting AI proxy: ' + err.message;
+    }
+  } else {
+    // direct mode (in-browser) — prompt user for API key then call OpenAI
+    try {
+      const key = prompt('Enter your OpenAI API key (will be used only in this browser session). WARNING: Do not use this in production — exposing keys is insecure.');
+      if(!key) return 'No API key provided.';
+      const payload = {
+        model: config.directModel,
+        messages: conversation,
+        max_tokens: config.maxTokens,
+        temperature: 0.7,
+      };
+      const resp = await fetch(config.directApiHost, {
+        method:'POST',
+        headers: {
+          'Content-Type':'application/json',
+          'Authorization': 'Bearer ' + key
+        },
+        body: JSON.stringify(payload)
+      });
+      if(!resp.ok){
+        const txt = await resp.text();
+        throw new Error('OpenAI error: ' + resp.status + ' ' + txt);
+      }
+      const body = await resp.json();
+      // OpenAI Chat Completions response parsing (depends on model)
+      // we try multiple possible shapes:
+      let reply = '';
+      if(body.choices && body.choices[0] && body.choices[0].message) {
+        reply = body.choices[0].message.content;
+      } else if(body.choices && body.choices[0] && body.choices[0].text) {
+        reply = body.choices[0].text;
+      } else if(body.output && body.output[0]) {
+        reply = body.output[0].content[0].text;
+      } else {
+        reply = JSON.stringify(body).slice(0, 1000);
+      }
+      return reply;
+    } catch (err) {
+      console.error(err);
+      return 'Error contacting OpenAI directly: ' + err.message;
+    }
+  }
+}
+
+/* --------------------------
+   Send button handler
+   -------------------------- */
+sendBtn.addEventListener('click', async () => {
+  const text = textInput.value.trim();
+  if(!text && attachedFiles.length === 0) return;
+
+  // attach as shallow objects for DOM and storing
+  const attachmentsForStore = attachedFiles.map(a => ({ file: { name: a.file.name }, preview: a.preview || null, remoteUrl: a.remoteUrl || null }));
+
+  addMessageToDOM('user', text || '(attachment)', attachedFiles, Date.now(), true);
+
+  // clear input and preview
+  textInput.value = '';
+  attachedFiles = [];
+  renderAttachmentPreview();
+
+  // ask assistant
+  const reply = await askAssistant(text, attachmentsForStore);
+
+  addMessageToDOM('bot', reply, [], Date.now(), true);
+
+  // speak only if last input was voice
+  if(lastInputWasVoice && 'speechSynthesis' in window){
+    const ut = new SpeechSynthesisUtterance(reply);
+    window.speechSynthesis.speak(ut);
+  }
+  lastInputWasVoice = false;
+});
+
+/* --------------------------
+   Footer features: Create Image, Think Deeper, Settings
+   -------------------------- */
+createImageBtn.addEventListener('click', () => {
+  const prompt = prompt('Describe the image you want JARONICS HEALTH to generate:');
+  if(!prompt) return;
+  addMessageToDOM('user', `Create image: "${prompt}"`, [], Date.now(), true);
+  addMessageToDOM('bot', `Received image request: "${prompt}". (Simulated — integrate with an image generation API server-side.)`, [], Date.now(), true);
+});
+
+thinkBtn.addEventListener('click', () => {
+  const q = prompt('Provide a complex question or scenario for deeper reasoning:');
+  if(!q) return;
+  addMessageToDOM('user', q, [], Date.now(), true);
+  addMessageToDOM('bot', "🧠 Engaged deeper reasoning (simulated). For a real deep analysis, the app will call the AI API on the server.", [], Date.now(), true);
+});
+
+/* --------------------------
+   Speech Recognition (voice input)
+   - When user speaks, we display the user text, then call assistant and reply with speech.
+   -------------------------- */
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognizer = null;
+if(SpeechRecognition){
+  recognizer = new SpeechRecognition();
+  recognizer.lang = 'en-US';
+  recognizer.interimResults = false;
+  recognizer.maxAlternatives = 1;
+
+  recognizer.onresult = async (ev) => {
+    const transcript = ev.results[0][0].transcript;
+    lastInputWasVoice = true;
+    addMessageToDOM('user', transcript, [], Date.now(), true);
+    // ask assistant and speak reply
+    const reply = await askAssistant(transcript, []);
+    addMessageToDOM('bot', reply, [], Date.now(), true);
+    if('speechSynthesis' in window){
+      const u = new SpeechSynthesisUtterance(reply);
+      window.speechSynthesis.speak(u);
+    }
+    lastInputWasVoice = false;
+  };
+
+  recognizer.onerror = (ev) => {
+    alert('Voice input error: ' + ev.error);
+  };
+}
+
+voiceBtn.addEventListener('click', () => {
+  if(!recognizer){
+    alert('Voice recognition not supported in this browser.');
+    return;
+  }
+  try {
+    recognizer.start();
+  } catch (err) {
+    console.warn(err);
+  }
+});
+
+/* --------------------------
+   Settings: choose API mode
+   -------------------------- */
+settingsBtn.addEventListener('click', () => {
+  const choice = prompt('Choose API mode: "proxy" (recommended) or "direct" (unsafe). Current: ' + config.mode);
+  if(!choice) return;
+  const val = choice.trim().toLowerCase();
+  if(val === 'proxy' || val === 'direct'){
+    config.mode = val;
+    alert('Mode set to: ' + val + '. In direct mode you will be asked for an API key at call time (not secure). In proxy mode the app will POST to ' + config.proxyEndpoint);
+  } else {
+    alert('Invalid mode. Type "proxy" or "direct".');
+  }
+});
+
+/* --------------------------
+   NEW: Menu button handlers
+   -------------------------- */
+newChatOption.addEventListener('click', () => {
+  if (confirm('Are you sure you want to start a new chat? Your current conversation will be cleared from the screen, but saved in history.')) {
+    messages = []; // Clear current session's messages
+    renderAllChats(messages); // Render empty chat
+    const intro = "Hello — I'm JARONICS HEALTH. For medical queries I'll provide general information and recommend professional care when appropriate.";
+    addMessageToDOM('bot', intro, [], Date.now(), true); // Add initial bot message, this will also save to history
+    menuDropdown.style.display = 'none';
+    menuBtn.setAttribute('aria-expanded', 'false');
+    menuDropdown.setAttribute('aria-hidden','true');
+    showChatInterface();
+  }
+});
+
+searchHistoryOption.addEventListener('click', () => {
+  // This would ideally open a separate UI to browse/search localStorage history
+  alert('Search History functionality not yet implemented. This would typically involve searching through past conversations, which are saved automatically.');
+  const storedHistory = loadChat(true); // Load all history
+  if (storedHistory.length > 0) {
+    console.log('Full Chat History:', storedHistory);
+    alert('Full chat history logged to console.');
+  } else {
+    alert('No chat history found.');
+  }
+  menuDropdown.style.display = 'none';
+  menuBtn.setAttribute('aria-expanded', 'false');
+  menuDropdown.setAttribute('aria-hidden','true');
+});
+
+searchChatOption.addEventListener('click', () => {
+  const searchTerm = prompt('Enter text to search in current chat:');
+  if (searchTerm) {
+    // Basic in-page search (can be enhanced)
+    const chatMessages = chat.querySelectorAll('.message');
+    let found = false;
+    chatMessages.forEach(msgDiv => {
+      msgDiv.style.backgroundColor = ''; // Reset
+      if (msgDiv.textContent.toLowerCase().includes(searchTerm.toLowerCase())) {
+        msgDiv.style.backgroundColor = 'yellow'; // Highlight found messages
+        found = true;
+      }
+    });
+    if (!found) {
+      alert('No results found for "' + searchTerm + '" in the current chat.');
+    } else {
+      alert('Highlighted messages containing "' + searchTerm + '".');
+    }
+  }
+  menuDropdown.style.display = 'none';
+  menuBtn.setAttribute('aria-expanded', 'false');
+  menuDropdown.setAttribute('aria-hidden','true');
+});
+
+homePageOption.addEventListener('click', () => {
+  // Hide chat, show home page
+  homePageContent.classList.remove('hidden');
+  chat.classList.add('hidden');
+  inputArea.classList.add('hidden');
+  footer.classList.add('hidden');
+  menuDropdown.style.display = 'none';
+  menuBtn.setAttribute('aria-expanded', 'false');
+  menuDropdown.setAttribute('aria-hidden','true');
+});
+
+/* --------------------------
+   NEW: Home page search functionality
+   -------------------------- */
+function showChatInterface() {
+  homePageContent.classList.add('hidden');
+  chat.classList.remove('hidden');
+  inputArea.classList.remove('hidden');
+  footer.classList.remove('hidden');
+  // Initialize chat if it's the first time entering from homepage
+  if (messages.length === 0 && chat.innerHTML === '') {
+     const intro = "Hello — I'm JARONICS HEALTH. For medical queries I'll provide general information and recommend professional care when appropriate.";
+     addMessageToDOM('bot', intro, [], Date.now(), true);
+  }
+}
+
+function handleHomepageSearch() {
+  const query = homepageSearchInput.value.trim();
+  if (query) {
+    homepageSearchInput.classList.add('hidden');
+    homepageSearchButton.classList.add('hidden');
+    simulationMessage.style.display = 'block';
+
+    // Simulate AI processing
+    setTimeout(() => {
+      simulationMessage.style.display = 'none';
+      // Transition to the chat interface
+      showChatInterface();
+      // Optionally, push the homepage query to the chat as a user message
+      addMessageToDOM('user', query, [], Date.now(), true);
+      // And then get an AI reply for it
+      askAssistant(query).then(reply => {
+        addMessageToDOM('bot', reply, [], Date.now(), true);
+      });
+      homepageSearchInput.value = ''; // Clear input
+      homepageSearchInput.classList.remove('hidden'); // Make it ready if they come back
+      homepageSearchButton.classList.remove('hidden'); // Make it ready if they come back
+    }, 2000); // Simulate 2 seconds of processing
+  }
+}
+
+homepageSearchButton.addEventListener('click', handleHomepageSearch);
+homepageSearchInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    handleHomepageSearch();
+  }
+});
+
+
+/* --------------------------
+   Keyboard: Enter to send
+   -------------------------- */
+textInput.addEventListener('keydown', (e) => {
+  if(e.key === 'Enter' && !e.shiftKey){
+    e.preventDefault();
+    sendBtn.click();
+  }
+});
+
+/* --------------------------
+   Initialize UI
+   -------------------------- */
+// On load, the chat should start "empty" but retains history in localStorage
+// Render an empty chat box
+renderAllChats(messages);
+
+// If there are no current messages (meaning it's a fresh load or cleared chat), display home page
+if (messages.length === 0) {
+  homePageContent.classList.remove("hidden");
+  chat.classList.add("hidden");
+  inputArea.classList.add("hidden");
+  footer.classList.add("hidden");
+} else {
+  // If there are messages (e.g., from a new chat action), show the chat interface
+  showChatInterface();
+}
+
+// Initial greeting only if chat is truly empty (after potential homepage transition)
+document.addEventListener('DOMContentLoaded', () => {
+  // Check if no messages were added by current session or by homepage search, then add intro
+  if (messages.length === 0 && chat.innerHTML === '') {
+    const intro = "Hello — I'm JARONICS HEALTH. For medical queries I'll provide general information and recommend professional care when appropriate.";
+    addMessageToDOM('bot', intro, [], Date.now(), true); // This will appear if the homepage search is SKIPPED
+  }
+});
+</script>
+</body>
+</html>
